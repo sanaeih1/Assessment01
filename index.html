@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nursing Assessment App</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Vazirmatn', system-ui, sans-serif;
+            background: linear-gradient(135deg, #2a5298, #1e3c72);
+            color: #fff;
+            direction: rtl;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(90deg, #007bff, #004085);
+            padding: 20px;
+            text-align: center;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .header h1 {
+            font-size: 1.8rem;
+            margin: 0;
+        }
+        .lang-selector {
+            position: absolute;
+            top: 50px;
+            left: 20px;
+            display: flex;
+            align-items: center;
+        }
+        .lang-selector select {
+            padding: 8px 12px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            border: none;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .lang-selector select:hover {
+            background: #fff;
+            transform: scale(1.05);
+        }
+        .main-content {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+            margin-top: 20px;
+            animation: slideIn 0.5s ease-out;
+        }
+        .nav-menu {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .nav-menu button {
+            flex: 1;
+            background: linear-gradient(45deg, #28a745, #34c759);
+            border: none;
+            color: white;
+            padding: 12px;
+            font-size: 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .nav-menu button:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+        .tab-content {
+            display: none;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            animation: fadeIn 0.6s ease-in-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            animation: slideUp 0.4s ease-out;
+        }
+        .form-group label {
+            display: block;
+            font-size: 1rem;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .form-group select, .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        .form-group select:hover, .form-group input:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        .form-group input::placeholder {
+            color: #ddd;
+        }
+        button.calculate {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e53);
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            width: 100%;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        button.calculate:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+        p.result {
+            margin-top: 20px;
+            font-size: 1.1rem;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            animation: popIn 0.5s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            .nav-menu button {
+                font-size: 0.9rem;
+                padding: 10px;
+            }
+            .container {
+                padding: 15px;
+            }
+        }
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.3rem;
+            }
+            .nav-menu button {
+                font-size: 0.85rem;
+                padding: 8px;
+            }
+            .container {
+                padding: 10px;
+            }
+            .lang-selector {
+                top: 45px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 id="appTitle">اپلیکیشن ارزیابی پرستاری</h1>
+        <div class="lang-selector">
+            <select id="language" onchange="changeLanguage()">
+                <option value="fa">فارسی</option>
+                <option value="en">English</option>
+            </select>
+        </div>
+    </div>
+    <div class="container">
+        <div id="main" class="main-content">
+            <div class="nav-menu">
+                <button onclick="openTab('morse')" id="morseTab">مورس</button>
+                <button onclick="openTab('braden')" id="bradenTab">برادن</button>
+                <button onclick="openTab('wells')" id="wellsTab">ولز</button>
+                <button onclick="openTab('bmi')" id="bmiTab">BMI</button>
+                <button onclick="openTab('adl')" id="adlTab">ADL</button>
+                <button onclick="openTab('care')" id="careTab">سطح مراقبت</button>
+                <button onclick="openTab('humpty')" id="humptyTab">هامپتی دامپتی</button>
+            </div>
+
+            <div id="morse" class="tab-content active">
+                <h2 id="morseTitle">مقیاس سقوط مورس</h2>
+                <div class="form-group">
+                    <label id="historyOfFallingLabel">سابقه سقوط:</label>
+                    <select id="historyOfFalling">
+                        <option value="0">خیر (0)</option>
+                        <option value="25">بله (25)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="secondaryDiagnosisLabel">تشخیص ثانویه:</label>
+                    <select id="secondaryDiagnosis">
+                        <option value="0">خیر (0)</option>
+                        <option value="15">بله (15)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="ambulatoryAidLabel">کمک حرکتی:</label>
+                    <select id="ambulatoryAid">
+                        <option value="0">هیچ/استراحت در بستر/کمک پرستار (0)</option>
+                        <option value="15">عصا/واکر (15)</option>
+                        <option value="30">مبلمان (30)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="ivTherapyLabel">درمان وریدی:</label>
+                    <select id="ivTherapy">
+                        <option value="0">خیر (0)</option>
+                        <option value="20">بله (20)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="gaitLabel">راه رفتن:</label>
+                    <select id="gait">
+                        <option value="0">عادی/استراحت در بستر/بی‌حرکت (0)</option>
+                        <option value="10">ضعیف (10)</option>
+                        <option value="20">اختلال (20)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="mentalStatusLabel">وضعیت ذهنی:</label>
+                    <select id="mentalStatus">
+                        <option value="0">آگاه به توانایی خود (0)</option>
+                        <option value="15">فراموشی محدودیت‌ها (15)</option>
+                    </select>
+                </div>
+                <button class="calculate" onclick="calculateMorse()" id="morseCalc">محاسبه</button>
+                <p id="morseResult" class="result"></p>
+            </div>
+
+            <div id="braden" class="tab-content">
+                <h2 id="bradenTitle">مقیاس برادن</h2>
+                <div class="form-group">
+                    <label id="sensoryPerceptionLabel">ادراک حسی:</label>
+                    <select id="sensoryPerception">
+                        <option value="1">کاملاً محدود (1)</option>
+                        <option value="2">بسیار محدود (2)</option>
+                        <option value="3">کمی محدود (3)</option>
+                        <option value="4">بدون محدودیت (4)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="moistureLabel">رطوبت:</label>
+                    <select id="moisture">
+                        <option value="1">همیشه مرطوب (1)</option>
+                        <option value="2">بسیار مرطوب (2)</option>
+                        <option value="3">گاهاً مرطوب (3)</option>
+                        <option value="4">به‌ندرت مرطوب (4)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="activityLabel">فعالیت:</label>
+                    <select id="activity">
+                        <option value="1">بسترده (1)</option>
+                        <option value="2">محدود به صندلی (2)</option>
+                        <option value="3">گاهاً راه رفتن (3)</option>
+                        <option value="4">راه رفتن مکرر (4)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="mobilityLabel">تحرک:</label>
+                    <select id="mobility">
+                        <option value="1">کاملاً بی‌حرکت (1)</option>
+                        <option value="2">بسیار محدود (2)</option>
+                        <option value="3">کمی محدود (3)</option>
+                        <option value="4">بدون محدودیت (4)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="nutritionLabel">تغذیه:</label>
+                    <select id="nutrition">
+                        <option value="1">احتمالاً ناکافی (1)</option>
+                        <option value="2">مناسب (2)</option>
+                        <option value="3">خوب (3)</option>
+                        <option value="4">عالی (4)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="frictionShearLabel">اصطکاک و برش:</label>
+                    <select id="frictionShear">
+                        <option value="1">مشکل (1)</option>
+                        <option value="2">مشکل بالقوه (2)</option>
+                        <option value="3">بدون مشکل (3)</option>
+                    </select>
+                </div>
+                <button class="calculate" onclick="calculateBraden()" id="bradenCalc">محاسبه</button>
+                <p id="bradenResult" class="result"></p>
+            </div>
+
+            <div id="wells" class="tab-content">
+                <h2 id="wellsTitle">امتیاز ولز</h2>
+                <div class="form-group">
+                    <label id="activeCancerLabel">سرطان فعال:</label>
+                    <select id="activeCancer">
+                        <option value="0">خیر (0)</option>
+                        <option value="1">بله (1)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="paralysisLabel">فلج/پارزی:</label>
+                    <select id="paralysis">
+                        <option value="0">خیر (0)</option>
+                        <option value="1">بله (1)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="bedriddenLabel">بستری اخیر >3 روز یا جراحی عمده:</label>
+                    <select id="bedridden">
+                        <option value="0">خیر (0)</option>
+                        <option value="1">بله (1)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="tendernessLabel">حساسیت موضعی:</label>
+                    <select id="tenderness">
+                        <option value="0">خیر (0)</option>
+                        <option value="1">بله (1)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="swellingLabel">تورم کل پا:</label>
+                    <select id="swelling">
+                        <option value="0">خیر (0)</option>
+                        <option value="1">بله (1)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="calfSwellingLabel">تورم ساق >3 سانتی‌متر:</label>
+                    <select id="calfSwelling">
+                        <option value="0">خیر (0)</option>
+                        <option value="1">بله (1)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="pittingEdemaLabel">ادم گودرونده:</label>
+                    <select id="pittingEdema">
+                        <option value="0">خیر (0)</option>
+                        <option value="1">بله (1)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="collateralVeinsLabel">رگ‌های فرعی:</label>
+                    <select id="collateralVeins">
+                        <option value="0">خیر (0)</option>
+                        <option value="1">بله (1)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="previousDVTLabel">DVT قبلی:</label>
+                    <select id="previousDVT">
+                        <option value="0">خیر (0)</option>
+                        <option value="1">بله (1)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="alternativeDiagnosisLabel">تشخیص جایگزین محتمل:</label>
+                    <select id="alternativeDiagnosis">
+                        <option value="0">خیر (0)</option>
+                        <option value="-2">بله (-2)</option>
+                    </select>
+                </div>
+                <button class="calculate" onclick="calculateWells()" id="wellsCalc">محاسبه</button>
+                <p id="wellsResult" class="result"></p>
+            </div>
+
+            <div id="bmi" class="tab-content">
+                <h2 id="bmiTitle">محاسبه BMI</h2>
+                <div class="form-group">
+                    <label id="weightLabel">وزن (کیلوگرم):</label>
+                    <input type="number" id="weight" placeholder="وزن را وارد کنید">
+                </div>
+                <div class="form-group">
+                    <label id="heightLabel">قد (متر):</label>
+                    <input type="number" step="0.01" id="height" placeholder="قد را وارد کنید">
+                </div>
+                <button class="calculate" onclick="calculateBMI()" id="bmiCalc">محاسبه</button>
+                <p id="bmiResult" class="result"></p>
+            </div>
+
+            <div id="adl" class="tab-content">
+                <h2 id="adlTitle">مقیاس ADL</h2>
+                <div class="form-group">
+                    <label id="bathingLabel">حمام کردن:</label>
+                    <select id="bathing">
+                        <option value="0">وابسته (0)</option>
+                        <option value="1">نیاز به کمک (1)</option>
+                        <option value="2">مستقل (2)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="dressingLabel">لباس پوشیدن:</label>
+                    <select id="dressing">
+                        <option value="0">وابسته (0)</option>
+                        <option value="1">نیاز به کمک (1)</option>
+                        <option value="2">مستقل (2)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="toiletingLabel">توالت رفتن:</label>
+                    <select id="toileting">
+                        <option value="0">وابسته (0)</option>
+                        <option value="1">نیاز به کمک (1)</option>
+                        <option value="2">مستقل (2)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="transferringLabel">جابجایی:</label>
+                    <select id="transferring">
+                        <option value="0">وابسته (0)</option>
+                        <option value="1">نیاز به کمک (1)</option>
+                        <option value="2">مستقل (2)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="continenceLabel">کنترل ادرار و مدفوع:</label>
+                    <select id="continence">
+                        <option value="0">بی‌اختیار (0)</option>
+                        <option value="1">گاهاً بی‌اختیار (1)</option>
+                        <option value="2">کاملاً کنترل‌شده (2)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="feedingLabel">غذا خوردن:</label>
+                    <select id="feeding">
+                        <option value="0">وابسته (0)</option>
+                        <option value="1">نیاز به کمک (1)</option>
+                        <option value="2">مستقل (2)</option>
+                    </select>
+                </div>
+                <button class="calculate" onclick="calculateADL()" id="adlCalc">محاسبه</button>
+                <p id="adlResult" class="result"></p>
+            </div>
+
+            <div id="care" class="tab-content">
+                <h2 id="careTitle">محاسبه سطح مراقبت</h2>
+                <div class="form-group">
+                    <label id="adlScoreLabel">امتیاز فعالیت‌های روزانه زندگی (ADL) (0-20):</label>
+                    <input type="number" id="adlScore" min="0" max="20" placeholder="امتیاز ADL وارد کنید">
+                </div>
+                <div class="form-group">
+                    <label id="medicalNeedsLabel">نیازهای پزشکی (1-5):</label>
+                    <select id="medicalNeeds">
+                        <option value="1">کم (1)</option>
+                        <option value="2">متوسط (2)</option>
+                        <option value="3">بالا (3)</option>
+                        <option value="4">بسیار بالا (4)</option>
+                        <option value="5">بحرانی (5)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="mobilityLevelLabel">سطح تحرک (1-4):</label>
+                    <select id="mobilityLevel">
+                        <option value="1">کاملاً وابسته (1)</option>
+                        <option value="2">وابسته جزئی (2)</option>
+                        <option value="3">مستقل با کمک (3)</option>
+                        <option value="4">مستقل (4)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="monitoringNeedsLabel">نیاز به نظارت (1-5):</label>
+                    <select id="monitoringNeeds">
+                        <option value="1">حداقل (1)</option>
+                        <option value="2">متوسط (2)</option>
+                        <option value="3">بالا (3)</option>
+                        <option value="4">بسیار بالا (4)</option>
+                        <option value="5">بحرانی (5)</option>
+                    </select>
+                </div>
+                <button class="calculate" onclick="calculateCare()" id="careCalc">محاسبه</button>
+                <p id="careResult" class="result"></p>
+            </div>
+
+            <div id="humpty" class="tab-content">
+                <h2 id="humptyTitle">مقیاس هامپتی دامپتی</h2>
+                <div class="form-group">
+                    <label id="ageLabel">سن:</label>
+                    <select id="age">
+                        <option value="4">کمتر از 3 سال (4)</option>
+                        <option value="3">3 تا کمتر از 7 سال (3)</option>
+                        <option value="2">7 تا کمتر از 13 سال (2)</option>
+                        <option value="1">13 سال و بیشتر (1)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="genderLabel">جنسیت:</label>
+                    <select id="gender">
+                        <option value="2">مرد (2)</option>
+                        <option value="1">زن (1)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="diagnosisLabel">تشخیص:</label>
+                    <select id="diagnosis">
+                        <option value="4">نورولوژیک (4)</option>
+                        <option value="3">تغییرات اکسیژن‌رسانی (3)</option>
+                        <option value="2">اختلالات روانی/رفتاری (2)</option>
+                        <option value="1">سایر (1)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="cognitionLabel">اختلالات شناختی:</label>
+                    <select id="cognition">
+                        <option value="3">ناآگاه (3)</option>
+                        <option value="2">فراموشی محدودیت‌ها (2)</option>
+                        <option value="1">آگاه (1)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="environmentLabel">عوامل محیطی:</label>
+                    <select id="environment">
+                        <option value="4">محیط پرخطر (4)</option>
+                        <option value="3">محیط با خطر متوسط (3)</option>
+                        <option value="2">محیط کم‌خطر (2)</option>
+                        <option value="1">محیط بدون خطر (1)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="medicationLabel">مصرف دارو:</label>
+                    <select id="medication">
+                        <option value="4">چندین آرام‌بخش/مخدر (4)</option>
+                        <option value="3">یک آرام‌بخش/مخدر (3)</option>
+                        <option value="2">سایر داروها (2)</option>
+                        <option value="1">هیچ (1)</option>
+                    </select>
+                </div>
+                <button class="calculate" onclick="calculateHumpty()" id="humptyCalc">محاسبه</button>
+                <p id="humptyResult" class="result"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let language = 'fa';
+
+        const translations = {
+            fa: {
+                appTitle: 'اپلیکیشن ارزیابی پرستاری',
+                morseTitle: 'مقیاس سقوط مورس',
+                historyOfFallingLabel: 'سابقه سقوط:',
+                secondaryDiagnosisLabel: 'تشخیص ثانویه:',
+                ambulatoryAidLabel: 'کمک حرکتی:',
+                ivTherapyLabel: 'درمان وریدی:',
+                gaitLabel: 'راه رفتن:',
+                mentalStatusLabel: 'وضعیت ذهنی:',
+                morseCalc: 'محاسبه',
+                bradenTitle: 'مقیاس برادن',
+                sensoryPerceptionLabel: 'ادراک حسی:',
+                moistureLabel: 'رطوبت:',
+                activityLabel: 'فعالیت:',
+                mobilityLabel: 'تحرک:',
+                nutritionLabel: 'تغذیه:',
+                frictionShearLabel: 'اصطکاک و برش:',
+                bradenCalc: 'محاسبه',
+                wellsTitle: 'امتیاز ولز',
+                activeCancerLabel: 'سرطان فعال:',
+                paralysisLabel: 'فلج/پارزی:',
+                bedriddenLabel: 'بستری اخیر >3 روز یا جراحی عمده:',
+                tendernessLabel: 'حساسیت موضعی:',
+                swellingLabel: 'تورم کل پا:',
+                calfSwellingLabel: 'تورم ساق >3 سانتی‌متر:',
+                pittingEdemaLabel: 'ادم گودرونده:',
+                collateralVeinsLabel: 'رگ‌های فرعی:',
+                previousDVTLabel: 'DVT قبلی:',
+                alternativeDiagnosisLabel: 'تشخیص جایگزین محتمل:',
+                wellsCalc: 'محاسبه',
+                bmiTitle: 'محاسبه BMI',
+                weightLabel: 'وزن (کیلوگرم):',
+                heightLabel: 'قد (متر):',
+                bmiCalc: 'محاسبه',
+                adlTitle: 'مقیاس ADL',
+                bathingLabel: 'حمام کردن:',
+                dressingLabel: 'لباس پوشیدن:',
+                toiletingLabel: 'توالت رفتن:',
+                transferringLabel: 'جابجایی:',
+                continenceLabel: 'کنترل ادرار و مدفوع:',
+                feedingLabel: 'غذا خوردن:',
+                adlCalc: 'محاسبه',
+                careTitle: 'محاسبه سطح مراقبت',
+                adlScoreLabel: 'امتیاز فعالیت‌های روزانه زندگی (ADL) (0-20):',
+                medicalNeedsLabel: 'نیازهای پزشکی (1-5):',
+                mobilityLevelLabel: 'سطح تحرک (1-4):',
+                monitoringNeedsLabel: 'نیاز به نظارت (1-5):',
+                careCalc: 'محاسبه',
+                humptyTitle: 'مقیاس هامپتی دامپتی',
+                ageLabel: 'سن:',
+                genderLabel: 'جنسیت:',
+                diagnosisLabel: 'تشخیص:',
+                cognitionLabel: 'اختلالات شناختی:',
+                environmentLabel: 'عوامل محیطی:',
+                medicationLabel: 'مصرف دارو:',
+                humptyCalc: 'محاسبه',
+                morseTab: 'مورس',
+                bradenTab: 'برادن',
+                wellsTab: 'ولز',
+                bmiTab: 'BMI',
+                adlTab: 'ADL',
+                careTab: 'سطح مراقبت',
+                humptyTab: 'هامپتی دامپتی'
+            },
+            en: {
+                appTitle: 'Nursing Assessment App',
+                morseTitle: 'Morse Fall Scale',
+                historyOfFallingLabel: 'History of Falling:',
+                secondaryDiagnosisLabel: 'Secondary Diagnosis:',
+                ambulatoryAidLabel: 'Ambulatory Aid:',
+                ivTherapyLabel: 'IV/Heparin Lock:',
+                gaitLabel: 'Gait:',
+                mentalStatusLabel: 'Mental Status:',
+                morseCalc: 'Calculate',
+                bradenTitle: 'Braden Scale',
+                sensoryPerceptionLabel: 'Sensory Perception:',
+                moistureLabel: 'Moisture:',
+                activityLabel: 'Activity:',
+                mobilityLabel: 'Mobility:',
+                nutritionLabel: 'Nutrition:',
+                frictionShearLabel: 'Friction & Shear:',
+                bradenCalc: 'Calculate',
+                wellsTitle: 'Wells Score',
+                activeCancerLabel: 'Active Cancer:',
+                paralysisLabel: 'Paralysis/Paresis:',
+                bedriddenLabel: 'Recently Bedridden >3 days or Major Surgery:',
+                tendernessLabel: 'Localized Tenderness:',
+                swellingLabel: 'Entire Leg Swollen:',
+                calfSwellingLabel: 'Calf Swelling >3cm:',
+                pittingEdemaLabel: 'Pitting Edema:',
+                collateralVeinsLabel: 'Collateral Superficial Veins:',
+                previousDVTLabel: 'Previous DVT:',
+                alternativeDiagnosisLabel: 'Alternative Diagnosis Likely:',
+                wellsCalc: 'Calculate',
+                bmiTitle: 'BMI Calculator',
+                weightLabel: 'Weight (kg):',
+                heightLabel: 'Height (m):',
+                bmiCalc: 'Calculate',
+                adlTitle: 'ADL Scale',
+                bathingLabel: 'Bathing:',
+                dressingLabel: 'Dressing:',
+                toiletingLabel: 'Toileting:',
+                transferringLabel: 'Transferring:',
+                continenceLabel: 'Continence:',
+                feedingLabel: 'Feeding:',
+                adlCalc: 'Calculate',
+                careTitle: 'Calculate Care Level',
+                adlScoreLabel: 'ADL Score (0-20):',
+                medicalNeedsLabel: 'Medical Needs (1-5):',
+                mobilityLevelLabel: 'Mobility Level (1-4):',
+                monitoringNeedsLabel: 'Monitoring Needs (1-5):',
+                careCalc: 'Calculate',
+                humptyTitle: 'Humpty Dumpty Scale',
+                ageLabel: 'Age:',
+                genderLabel: 'Gender:',
+                diagnosisLabel: 'Diagnosis:',
+                cognitionLabel: 'Cognitive Impairments:',
+                environmentLabel: 'Environmental Factors:',
+                medicationLabel: 'Medication Usage:',
+                humptyCalc: 'Calculate',
+                morseTab: 'Morse',
+                bradenTab: 'Braden',
+                wellsTab: 'Wells',
+                bmiTab: 'BMI',
+                adlTab: 'ADL',
+                careTab: 'Care Level',
+                humptyTab: 'Humpty Dumpty'
+            }
+        };
+
+        function changeLanguage() {
+            language = document.getElementById('language').value;
+            document.body.style.direction = language === 'fa' ? 'rtl' : 'ltr';
+            updateTranslations();
+        }
+
+        function updateTranslations() {
+            const t = translations[language];
+            document.getElementById('appTitle').textContent = t.appTitle;
+            document.getElementById('morseTitle').textContent = t.morseTitle;
+            document.getElementById('historyOfFallingLabel').textContent = t.historyOfFallingLabel;
+            document.getElementById('secondaryDiagnosisLabel').textContent = t.secondaryDiagnosisLabel;
+            document.getElementById('ambulatoryAidLabel').textContent = t.ambulatoryAidLabel;
+            document.getElementById('ivTherapyLabel').textContent = t.ivTherapyLabel;
+            document.getElementById('gaitLabel').textContent = t.gaitLabel;
+            document.getElementById('mentalStatusLabel').textContent = t.mentalStatusLabel;
+            document.getElementById('morseCalc').textContent = t.morseCalc;
+            document.getElementById('bradenTitle').textContent = t.bradenTitle;
+            document.getElementById('sensoryPerceptionLabel').textContent = t.sensoryPerceptionLabel;
+            document.getElementById('moistureLabel').textContent = t.moistureLabel;
+            document.getElementById('activityLabel').textContent = t.activityLabel;
+            document.getElementById('mobilityLabel').textContent = t.mobilityLabel;
+            document.getElementById('nutritionLabel').textContent = t.nutritionLabel;
+            document.getElementById('frictionShearLabel').textContent = t.frictionShearLabel;
+            document.getElementById('bradenCalc').textContent = t.bradenCalc;
+            document.getElementById('wellsTitle').textContent = t.wellsTitle;
+            document.getElementById('activeCancerLabel').textContent = t.activeCancerLabel;
+            document.getElementById('paralysisLabel').textContent = t.paralysisLabel;
+            document.getElementById('bedriddenLabel').textContent = t.bedriddenLabel;
+            document.getElementById('tendernessLabel').textContent = t.tendernessLabel;
+            document.getElementById('swellingLabel').textContent = t.swellingLabel;
+            document.getElementById('calfSwellingLabel').textContent = t.calfSwellingLabel;
+            document.getElementById('pittingEdemaLabel').textContent = t.pittingEdemaLabel;
+            document.getElementById('collateralVeinsLabel').textContent = t.collateralVeinsLabel;
+            document.getElementById('previousDVTLabel').textContent = t.previousDVTLabel;
+            document.getElementById('alternativeDiagnosisLabel').textContent = t.alternativeDiagnosisLabel;
+            document.getElementById('wellsCalc').textContent = t.wellsCalc;
+            document.getElementById('bmiTitle').textContent = t.bmiTitle;
+            document.getElementById('weightLabel').textContent = t.weightLabel;
+            document.getElementById('heightLabel').textContent = t.heightLabel;
+            document.getElementById('bmiCalc').textContent = t.bmiCalc;
+            document.getElementById('adlTitle').textContent = t.adlTitle;
+            document.getElementById('bathingLabel').textContent = t.bathingLabel;
+            document.getElementById('dressingLabel').textContent = t.dressingLabel;
+            document.getElementById('toiletingLabel').textContent = t.toiletingLabel;
+            document.getElementById('transferringLabel').textContent = t.transferringLabel;
+            document.getElementById('continenceLabel').textContent = t.continenceLabel;
+            document.getElementById('feedingLabel').textContent = t.feedingLabel;
+            document.getElementById('adlCalc').textContent = t.adlCalc;
+            document.getElementById('careTitle').textContent = t.careTitle;
+            document.getElementById('adlScoreLabel').textContent = t.adlScoreLabel;
+            document.getElementById('medicalNeedsLabel').textContent = t.medicalNeedsLabel;
+            document.getElementById('mobilityLevelLabel').textContent = t.mobilityLevelLabel;
+            document.getElementById('monitoringNeedsLabel').textContent = t.monitoringNeedsLabel;
+            document.getElementById('careCalc').textContent = t.careCalc;
+            document.getElementById('humptyTitle').textContent = t.humptyTitle;
+            document.getElementById('ageLabel').textContent = t.ageLabel;
+            document.getElementById('genderLabel').textContent = t.genderLabel;
+            document.getElementById('diagnosisLabel').textContent = t.diagnosisLabel;
+            document.getElementById('cognitionLabel').textContent = t.cognitionLabel;
+            document.getElementById('environmentLabel').textContent = t.environmentLabel;
+            document.getElementById('medicationLabel').textContent = t.medicationLabel;
+            document.getElementById('humptyCalc').textContent = t.humptyCalc;
+            document.getElementById('morseTab').textContent = t.morseTab;
+            document.getElementById('bradenTab').textContent = t.bradenTab;
+            document.getElementById('wellsTab').textContent = t.wellsTab;
+            document.getElementById('bmiTab').textContent = t.bmiTab;
+            document.getElementById('adlTab').textContent = t.adlTab;
+            document.getElementById('careTab').textContent = t.careTab;
+            document.getElementById('humptyTab').textContent = t.humptyTab;
+        }
+
+        function openTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        function calculateMorse() {
+            const historyOfFalling = parseInt(document.getElementById('historyOfFalling').value);
+            const secondaryDiagnosis = parseInt(document.getElementById('secondaryDiagnosis').value);
+            const ambulatoryAid = parseInt(document.getElementById('ambulatoryAid').value);
+            const ivTherapy = parseInt(document.getElementById('ivTherapy').value);
+            const gait = parseInt(document.getElementById('gait').value);
+            const mentalStatus = parseInt(document.getElementById('mentalStatus').value);
+            const score = historyOfFalling + secondaryDiagnosis + ambulatoryAid + ivTherapy + gait + mentalStatus;
+            const interpretation = language === 'fa' ?
+                (score >= 45 ? 'ریسک بالا' : score >= 25 ? 'ریسک متوسط' : 'ریسک پایین') :
+                (score >= 45 ? 'High Risk' : score >= 25 ? 'Moderate Risk' : 'Low Risk');
+            const message = language === 'fa' ?
+                (score >= 45 ? 'بیمار ریسک سقوط بالایی دارد.' : score >= 25 ? 'بیمار ریسک سقوط متوسطی دارد.' : 'بیمار ریسک سقوط پایینی دارد.') :
+                (score >= 45 ? 'The patient has a high risk of falling.' : score >= 25 ? 'The patient has a moderate risk of falling.' : 'The patient has a low risk of falling.');
+            document.getElementById('morseResult').innerHTML = `${language === 'fa' ? 'امتیاز مورس' : 'Morse Score'}: ${score} (${interpretation})<br>${message}`;
+        }
+
+        function calculateBraden() {
+            const sensoryPerception = parseInt(document.getElementById('sensoryPerception').value);
+            const moisture = parseInt(document.getElementById('moisture').value);
+            const activity = parseInt(document.getElementById('activity').value);
+            const mobility = parseInt(document.getElementById('mobility').value);
+            const nutrition = parseInt(document.getElementById('nutrition').value);
+            const frictionShear = parseInt(document.getElementById('frictionShear').value);
+            const score = sensoryPerception + moisture + activity + mobility + nutrition + frictionShear;
+            const interpretation = language === 'fa' ?
+                (score <= 12 ? 'ریسک بالا' : score <= 14 ? 'ریسک متوسط' : score <= 18 ? 'ریسک خفیف' : 'ریسک پایین') :
+                (score <= 12 ? 'High Risk' : score <= 14 ? 'Moderate Risk' : score <= 18 ? 'Mild Risk' : 'Low Risk');
+            const message = language === 'fa' ?
+                (score <= 12 ? 'بیمار ریسک بالای زخم فشاری دارد.' : score <= 14 ? 'بیمار ریسک متوسط زخم فشاری دارد.' : score <= 18 ? 'بیمار ریسک خفیف زخم فشاری دارد.' : 'بیمار ریسک پایینی برای زخم فشاری دارد.') :
+                (score <= 12 ? 'The patient has a high risk of pressure ulcers.' : score <= 14 ? 'The patient has a moderate risk of pressure ulcers.' : score <= 18 ? 'The patient has a mild risk of pressure ulcers.' : 'The patient has a low risk of pressure ulcers.');
+            document.getElementById('bradenResult').innerHTML = `${language === 'fa' ? 'امتیاز برادن' : 'Braden Score'}: ${score} (${interpretation})<br>${message}`;
+        }
+
+        function calculateWells() {
+            const activeCancer = parseInt(document.getElementById('activeCancer').value);
+            const paralysis = parseInt(document.getElementById('paralysis').value);
+            const bedridden = parseInt(document.getElementById('bedridden').value);
+            const tenderness = parseInt(document.getElementById('tenderness').value);
+            const swelling = parseInt(document.getElementById('swelling').value);
+            const calfSwelling = parseInt(document.getElementById('calfSwelling').value);
+            const pittingEdema = parseInt(document.getElementById('pittingEdema').value);
+            const collateralVeins = parseInt(document.getElementById('collateralVeins').value);
+            const previousDVT = parseInt(document.getElementById('previousDVT').value);
+            const alternativeDiagnosis = parseInt(document.getElementById('alternativeDiagnosis').value);
+            const score = activeCancer + paralysis + bedridden + tenderness + swelling + calfSwelling + pittingEdema + collateralVeins + previousDVT + alternativeDiagnosis;
+            const interpretation = language === 'fa' ?
+                (score >= 3 ? 'احتمال بالا' : score >= 1 ? 'احتمال متوسط' : 'احتمال پایین') :
+                (score >= 3 ? 'High Probability' : score >= 1 ? 'Moderate Probability' : 'Low Probability');
+            const message = language === 'fa' ?
+                (score >= 3 ? 'بیمار احتمال بالای ترومبوز وریدی عمقی دارد.' : score >= 1 ? 'بیمار احتمال متوسط ترومبوز وریدی عمقی دارد.' : 'بیمار احتمال پایینی برای ترومبوز وریدی عمقی دارد.') :
+                (score >= 3 ? 'The patient has a high probability of deep vein thrombosis.' : score >= 1 ? 'The patient has a moderate probability of deep vein thrombosis.' : 'The patient has a low probability of deep vein thrombosis.');
+            document.getElementById('wellsResult').innerHTML = `${language === 'fa' ? 'امتیاز ولز' : 'Wells Score'}: ${score} (${interpretation})<br>${message}`;
+        }
+
+        function calculateBMI() {
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+            if (!weight || !height || height === 0) {
+                alert(language === 'fa' ? 'لطفاً وزن و قد معتبر وارد کنید.' : 'Please enter valid weight and height.');
+                return;
+            }
+            const score = (weight / (height * height)).toFixed(2);
+            const interpretation = language === 'fa' ?
+                (score < 18.5 ? 'کم‌وزن' : score < 25 ? 'نرمال' : score < 30 ? 'اضافه وزن' : 'چاق') :
+                (score < 18.5 ? 'Underweight' : score < 25 ? 'Normal' : score < 30 ? 'Overweight' : 'Obese');
+            const message = language === 'fa' ?
+                (score < 18.5 ? 'بیمار کم‌وزن است.' : score < 25 ? 'وزن بیمار نرمال است.' : score < 30 ? 'بیمار اضافه وزن دارد.' : 'بیمار چاق است.') :
+                (score < 18.5 ? 'The patient is underweight.' : score < 25 ? 'The patient has normal weight.' : score < 30 ? 'The patient is overweight.' : 'The patient is obese.');
+            document.getElementById('bmiResult').innerHTML = `BMI: ${score} (${interpretation})<br>${message}`;
+        }
+
+        function calculateADL() {
+            const bathing = parseInt(document.getElementById('bathing').value);
+            const dressing = parseInt(document.getElementById('dressing').value);
+            const toileting = parseInt(document.getElementById('toileting').value);
+            const transferring = parseInt(document.getElementById('transferring').value);
+            const continence = parseInt(document.getElementById('continence').value);
+            const feeding = parseInt(document.getElementById('feeding').value);
+            const score = bathing + dressing + toileting + transferring + continence + feeding;
+            const interpretation = language === 'fa' ?
+                (score >= 10 ? 'استقلال بالا' : score >= 5 ? 'استقلال متوسط' : 'استقلال پایین') :
+                (score >= 10 ? 'High Independence' : score >= 5 ? 'Moderate Independence' : 'Low Independence');
+            const message = language === 'fa' ?
+                (score >= 10 ? 'بیمار استقلال بالایی در فعالیت‌های روزانه دارد.' : score >= 5 ? 'بیمار استقلال متوسطی در فعالیت‌های روزانه دارد.' : 'بیمار استقلال پایینی در فعالیت‌های روزانه دارد.') :
+                (score >= 10 ? 'The patient has high independence in daily activities.' : score >= 5 ? 'The patient has moderate independence in daily activities.' : 'The patient has low independence in daily activities.');
+            document.getElementById('adlResult').innerHTML = `${language === 'fa' ? 'امتیاز ADL' : 'ADL Score'}: ${score} (${interpretation})<br>${message}`;
+        }
+
+        function calculateCare() {
+            const adlScore = parseInt(document.getElementById('adlScore').value) || 0;
+            const medicalNeeds = parseInt(document.getElementById('medicalNeeds').value);
+            const mobilityLevel = parseInt(document.getElementById('mobilityLevel').value);
+            const monitoringNeeds = parseInt(document.getElementById('monitoringNeeds').value);
+            const score = (20 - adlScore) + (medicalNeeds * 2) + (5 - mobilityLevel) + (monitoringNeeds * 2);
+            const interpretation = language === 'fa' ?
+                (score <= 15 ? 'مراقبت حداقل' : score <= 25 ? 'مراقبت متوسط' : score <= 35 ? 'مراقبت شدید' : 'مراقبت بحرانی') :
+                (score <= 15 ? 'Minimal Care' : score <= 25 ? 'Moderate Care' : score <= 35 ? 'Intensive Care' : 'Critical Care');
+            const message = language === 'fa' ?
+                (score <= 15 ? 'بیمار نیاز به مراقبت حداقل دارد.' : score <= 25 ? 'بیمار نیاز به مراقبت متوسط دارد.' : score <= 35 ? 'بیمار نیاز به مراقبت شدید دارد.' : 'بیمار نیاز به مراقبت بحرانی دارد.') :
+                (score <= 15 ? 'The patient requires minimal care.' : score <= 25 ? 'The patient requires moderate care.' : score <= 35 ? 'The patient requires intensive care.' : 'The patient requires critical care.');
+            document.getElementById('careResult').innerHTML = `${language === 'fa' ? 'سطح مراقبت' : 'Care Level'}: ${score} (${interpretation})<br>${message}`;
+        }
+
+        function calculateHumpty() {
+            const age = parseInt(document.getElementById('age').value);
+            const gender = parseInt(document.getElementById('gender').value);
+            const diagnosis = parseInt(document.getElementById('diagnosis').value);
+            const cognition = parseInt(document.getElementById('cognition').value);
+            const environment = parseInt(document.getElementById('environment').value);
+            const medication = parseInt(document.getElementById('medication').value);
+            const score = age + gender + diagnosis + cognition + environment + medication;
+            const interpretation = language === 'fa' ?
+                (score >= 12 ? 'ریسک بالا' : score >= 7 ? 'ریسک پایین' : 'بدون ریسک') :
+                (score >= 12 ? 'High Risk' : score >= 7 ? 'Low Risk' : 'No Risk');
+            const message = language === 'fa' ?
+                (score >= 12 ? 'بیمار ریسک بالای سقوط دارد.' : score >= 7 ? 'بیمار ریسک پایین سقوط دارد.' : 'بیمار بدون ریسک سقوط است.') :
+                (score >= 12 ? 'The patient has a high risk of falling.' : score >= 7 ? 'The patient has a low risk of falling.' : 'The patient has no risk of falling.');
+            document.getElementById('humptyResult').innerHTML = `${language === 'fa' ? 'امتیاز هامپتی دامپتی' : 'Humpty Dumpty Score'}: ${score} (${interpretation})<br>${message}`;
+        }
+
+        window.onload = () => {
+            changeLanguage();
+        };
+    </script>
+</body>
+</html>
